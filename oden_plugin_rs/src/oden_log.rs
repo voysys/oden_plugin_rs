@@ -1,10 +1,10 @@
-use crate::oden_global;
-use crate::plugin_h::OdenLogLevel;
+use crate::plugin_h::{self, OdenLogLevel};
 use crate::plugin_h::{
     OdenLogLevel_e_OdenLogDebug, OdenLogLevel_e_OdenLogError, OdenLogLevel_e_OdenLogInfo,
     OdenLogLevel_e_OdenLogTrace, OdenLogLevel_e_OdenLogWarning,
 };
-use log::{Level, LevelFilter, Record};
+use crate::ODEN_GLOBAL;
+use log::{Level, Record};
 use std::ffi::CString;
 
 struct OdenLogger;
@@ -12,15 +12,11 @@ struct OdenLogger;
 static ODEN_LOGGER: OdenLogger = OdenLogger;
 
 impl log::Log for OdenLogger {
-    fn enabled(&self, metadata: &log::Metadata) -> bool {
-        metadata.level() <= oden_max_level()
+    fn enabled(&self, _metadata: &log::Metadata) -> bool {
+        true
     }
 
     fn log(&self, record: &Record) {
-        if !self.enabled(record.metadata()) {
-            return;
-        }
-
         let file = record.file().unwrap_or("");
         let line = record.line().unwrap_or(0);
         let module = record.module_path().unwrap_or("");
@@ -73,26 +69,11 @@ pub fn init() -> Result<(), log::SetLoggerError> {
     log::set_logger(&ODEN_LOGGER)
 }
 
-fn oden_max_level() -> LevelFilter {
-    let Some(oden_log_max_level) = oden_global().and_then(|globals| globals.logMaxLevel) else {
-        return LevelFilter::Trace;
-    };
-
-    #[allow(non_upper_case_globals)]
-    match unsafe { oden_log_max_level() } {
-        OdenLogLevel_e_OdenLogTrace => LevelFilter::Trace,
-        OdenLogLevel_e_OdenLogDebug => LevelFilter::Debug,
-        OdenLogLevel_e_OdenLogInfo => LevelFilter::Info,
-        OdenLogLevel_e_OdenLogWarning => LevelFilter::Warn,
-        OdenLogLevel_e_OdenLogError => LevelFilter::Error,
-        _ => LevelFilter::Off,
-    }
-}
-
 pub fn log(level: OdenLogLevel, file: &str, line: i32, module: &str, message: &str) {
-    let Some(globals) = oden_global() else {
+    if unsafe { ODEN_GLOBAL.is_null() } {
         return;
-    };
+    }
+    let globals: &plugin_h::OdenPluginGlobalFunctions = unsafe { &*ODEN_GLOBAL };
 
     let c_file = CString::new(file.trim_end_matches('\0')).unwrap_or_else(|_| {
         CString::new("Invalid log file, file name has internal null bytes").unwrap()
