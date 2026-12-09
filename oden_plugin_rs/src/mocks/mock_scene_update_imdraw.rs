@@ -575,6 +575,7 @@ mockall::mock! {
             entity: Option<&'a str>,
             index: i32,
         ) -> Result<i64, LinkError>;
+        fn clipboard_text(&self) -> Result<Option<String>, SceneParamError>;
     }
 
     impl ImDrawApi for UpdateSceneImdraw {

@@ -1183,6 +1183,7 @@ pub trait SceneApi {
         entity: Option<&'a str>,
         index: i32,
     ) -> Result<i64, LinkError>;
+    fn clipboard_text(&self) -> Result<Option<String>, SceneParamError>;
 }
 
 /// For all network link related functions the `entity` is an [`Option`].
@@ -7602,6 +7603,48 @@ macro_rules! impl_scene_api {
                 } else {
                     panic!("This version of Oden is too old to have the link_time_since_last_received_packet_ns function");
                 }
+            }
+
+            /// Returns the current host clipboard text, or [`None`] if empty or non-text.
+            pub fn clipboard_text(&self) -> Result<Option<String>, $crate::SceneParamError> {
+                let Some(get_scene_param) = (unsafe { (*self.inner).getSceneParam }) else {
+                    return Err($crate::SceneParamError::OdenSceneParamErrorUnsupportedGet);
+                };
+
+                let mut buf = vec![0_u8; 64 * 1024];
+                for _ in 0..2 {
+                    let cap = i32::try_from(buf.len())
+                        .map_err(|_| $crate::SceneParamError::OdenSceneParamErrorError)?;
+                    let mut text_size = cap;
+                    let mut param = $crate::plugin_h::OdenSceneParamClipboardText {
+                        type_: $crate::plugin_h::OdenSceneParamType::OdenSceneParamTypeClipboardText,
+                        next: std::ptr::null_mut(),
+                        text: buf.as_mut_ptr() as *mut std::os::raw::c_char,
+                        textSize: &mut text_size as *mut i32,
+                        hasText: false,
+                    };
+
+                    let res = unsafe {
+                        get_scene_param(&mut param as *mut _ as *mut std::os::raw::c_void)
+                    };
+                    if res != $crate::SceneParamError::OdenSceneParamErrorOk {
+                        return Err(res);
+                    }
+                    if !param.hasText {
+                        return Ok(None);
+                    }
+                    if text_size <= 0 {
+                        return Err($crate::SceneParamError::OdenSceneParamErrorError);
+                    }
+                    if text_size <= cap {
+                        return Ok(Some(
+                            String::from_utf8_lossy(&buf[..(text_size as usize) - 1]).into_owned(),
+                        ));
+                    }
+                    buf.resize(text_size as usize, 0);
+                }
+
+                Err($crate::SceneParamError::OdenSceneParamErrorError)
             }
         }
     };

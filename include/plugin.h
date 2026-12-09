@@ -1304,6 +1304,7 @@ typedef enum OdenSceneParamType_e {
     OdenSceneParamTypeGuiTextInput = 50,
     OdenSceneParamTypeAudioLinkState = 51,
     OdenSceneParamTypeNetworkLog = 52,
+    OdenSceneParamTypeClipboardText = 53,
     OdenSceneParamTypeMaxEnum = 0x7FFFFFFF,
 } OdenSceneParamType;
 
@@ -1813,6 +1814,19 @@ typedef struct OdenSceneParamNetworkLog_s {
     int32_t rotateMinutes;
     const char * directory;
 } OdenSceneParamNetworkLog;
+
+// Reads host clipboard text into caller-provided `text` (`*textSize` bytes in/out, including NUL).
+// When `hasText` is false, `*textSize` is set to 0. When `text` is NULL or the input capacity is
+// smaller than required, `*textSize` is updated to the required byte count (including NUL) and
+// `text[0]` (if capacity > 0) is set to '\0'; callers must check `*textSize <= inputCapacity`.
+typedef struct OdenSceneParamClipboardText_s {
+    OdenSceneParamType type;
+    void * next;
+
+    char * text;
+    int32_t * textSize;
+    bool hasText;
+} OdenSceneParamClipboardText;
 
 typedef bool (*OdenGetHorizonFunc)(const char * entity, OdenVec3 * horizon);
 typedef bool (*OdenSetHorizonFunc)(const char * entity, OdenVec3 horizon);
