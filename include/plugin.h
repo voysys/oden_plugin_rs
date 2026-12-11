@@ -1976,6 +1976,13 @@ typedef OdenLinkError (*OdenIsLinkSendingToRelayFunc)(const char * entityId, int
 typedef OdenLinkError (*OdenSetLinkDropOutgoingPackets)(const char * entityId, int32_t index, bool drop);
 typedef OdenLinkError (*OdenSetLinkAllowOutgoingFeedbackFunc)(
     const char * entityId, int32_t index, bool allow);
+typedef OdenLinkError (*OdenSwitchLinkDestinationFunc)(
+    const char * entityId,
+    int32_t index,
+    const char * destinationIp,
+    int32_t destinationPort,
+    const char * allowedPublicKey);
+typedef OdenLinkError (*OdenIsLinkSwitchingFunc)(const char * entityId, int32_t index, bool * isSwitching);
 typedef OdenLinkError (*OdenGetLinkTimeSinceLastReceivedPacketNsFunc)(
     const char * entityId, int32_t index, int64_t * timeSinceLastReceivedPacketNs);
 typedef bool (*OdenGetAllEntityUuidsFunc)(OdenUuid * uuids, int32_t * uuidCount);
@@ -2707,7 +2714,9 @@ typedef struct OdenPluginEntityUpdateParams_s {
     OdenGetStreamerLinkFeedbackStatsFunc getStreamerLinkFeedbackStats;
     OdenGetStreamPacketLossFunc getStreamPacketLoss;
     OdenSetLinkAllowOutgoingFeedbackFunc setLinkAllowOutgoingFeedback;
-    void * reserved[178];
+    OdenSwitchLinkDestinationFunc switchLinkDestination;
+    OdenIsLinkSwitchingFunc isLinkSwitching;
+    void * reserved[176];
 
     // Link EXT
     OdenClearLinkEncryptionAllowedPublicKeysFunc clearLinkEncryptionAllowedPublicKeys;
@@ -3015,7 +3024,9 @@ typedef struct OdenPluginEntityDrawParams_s {
     OdenGetStreamerLinkFeedbackStatsFunc getStreamerLinkFeedbackStats;
     OdenGetStreamPacketLossFunc getStreamPacketLoss;
     OdenSetLinkAllowOutgoingFeedbackFunc setLinkAllowOutgoingFeedback;
-    void * reserved[173];
+    OdenSwitchLinkDestinationFunc switchLinkDestination;
+    OdenIsLinkSwitchingFunc isLinkSwitching;
+    void * reserved[171];
 
     OdenMatrix4 worldMatrix;
     OdenMatrix4 projMatrix;
@@ -3331,7 +3342,9 @@ typedef struct OdenPluginEntityGuiParams_s {
     OdenGetStreamerLinkFeedbackStatsFunc getStreamerLinkFeedbackStats;
     OdenGetStreamPacketLossFunc getStreamPacketLoss;
     OdenSetLinkAllowOutgoingFeedbackFunc setLinkAllowOutgoingFeedback;
-    void * reserved[198];
+    OdenSwitchLinkDestinationFunc switchLinkDestination;
+    OdenIsLinkSwitchingFunc isLinkSwitching;
+    void * reserved[196];
 
 } OdenPluginEntityGuiParams;
 

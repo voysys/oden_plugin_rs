@@ -1130,6 +1130,16 @@ pub trait SceneApi {
         index: i32,
         allow: bool,
     ) -> Result<(), LinkError>;
+    fn switch_link_destination<'a>(
+        &self,
+        entity: Option<&'a str>,
+        index: i32,
+        ip: &'a str,
+        port: u16,
+        allowed_public_key: Option<&'a str>,
+    ) -> Result<(), LinkError>;
+    fn is_link_switching<'a>(&self, entity: Option<&'a str>, index: i32)
+        -> Result<bool, LinkError>;
     fn remote_streamer_video_info(
         &self,
         remote_streamer_entity: &str,
@@ -6876,6 +6886,86 @@ macro_rules! impl_scene_api {
                     }
                 } else {
                     panic!("This version of Oden is too old to have the set_link_allow_outgoing_feedback function");
+                }
+            }
+
+            /// Seamlessly switch the link with `index` to a new destination address, port, and
+            /// optional allowed encryption public key in place, keeping its settings and identity.
+            ///
+            /// Example
+            /// ```no_run
+            /// # fn example(api: &impl oden_plugin_rs::SceneApi) {
+            ///     let entity = None;
+            ///     let index = 0;
+            ///     api.switch_link_destination(entity, index, "127.0.0.1", 31000, None);
+            /// # }
+            /// ```
+            pub fn switch_link_destination(
+                &self,
+                entity: Option<&str>,
+                index: i32,
+                ip: &str,
+                port: u16,
+                allowed_public_key: Option<&str>,
+            ) -> Result<(), $crate::LinkError> {
+                if let Some(switch_link_destination) = unsafe { (*self.inner).switchLinkDestination } {
+                    let entity = entity.map(|e| std::ffi::CString::new(e.trim_end_matches('\0')).unwrap());
+                    let ip = std::ffi::CString::new(ip.trim_end_matches('\0')).unwrap();
+                    let allowed_public_key = allowed_public_key
+                        .map(|k| std::ffi::CString::new(k.trim_end_matches('\0')).unwrap());
+
+                    let res = unsafe {
+                        switch_link_destination(
+                            entity.as_ref().map_or(std::ptr::null(), |e| e.as_ptr()),
+                            index,
+                            ip.as_ptr(),
+                            port as i32,
+                            allowed_public_key
+                                .as_ref()
+                                .map_or(std::ptr::null(), |k| k.as_ptr()),
+                        )
+                    };
+
+                    match res {
+                        $crate::LinkError::OdenLinkErrorOk => Ok(()),
+                        _ => Err(res),
+                    }
+                } else {
+                    panic!("This version of Oden is too old to have the switch_link_destination function");
+                }
+            }
+
+            /// Returns whether the link with `index` currently has a pending seamless destination switch.
+            ///
+            /// Example
+            /// ```no_run
+            /// # fn example(api: &impl oden_plugin_rs::SceneApi) {
+            ///     let entity = None;
+            ///     let index = 0;
+            ///     let _switching = api.is_link_switching(entity, index);
+            /// # }
+            /// ```
+            pub fn is_link_switching(
+                &self,
+                entity: Option<&str>,
+                index: i32,
+            ) -> Result<bool, $crate::LinkError> {
+                if let Some(is_link_switching) = unsafe { (*self.inner).isLinkSwitching } {
+                    let mut switching = false;
+                    let res = match entity {
+                        Some(entity) => {
+                            let entity = std::ffi::CString::new(entity.trim_end_matches('\0')).unwrap();
+                            unsafe { is_link_switching(entity.as_ptr(), index, &mut switching) }
+                        }
+                        None => unsafe { is_link_switching(std::ptr::null(), index, &mut switching) },
+                    };
+
+                    match res {
+                        $crate::LinkError::OdenLinkErrorOk => Ok(switching),
+                        _ => Err(res),
+                    }
+                } else {
+                    panic!("This version of Oden is too old to have the is_link_switching function");
                 }
             }
 

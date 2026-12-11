@@ -522,6 +522,19 @@ mockall::mock! {
             index: i32,
             allow: bool,
         ) -> Result<(), LinkError>;
+        fn switch_link_destination<'a>(
+            &self,
+            entity: Option<&'a str>,
+            index: i32,
+            ip: &'a str,
+            port: u16,
+            allowed_public_key: Option<&'a str>,
+        ) -> Result<(), LinkError>;
+        fn is_link_switching<'a>(
+            &self,
+            entity: Option<&'a str>,
+            index: i32,
+        ) -> Result<bool, LinkError>;
         fn remote_streamer_video_info(
             &self,
             remote_streamer_entity: &str,

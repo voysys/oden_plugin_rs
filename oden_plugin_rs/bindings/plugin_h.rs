@@ -3550,6 +3550,22 @@ pub type OdenSetLinkAllowOutgoingFeedbackFunc = ::std::option::Option<
         allow: bool,
     ) -> OdenLinkError,
 >;
+pub type OdenSwitchLinkDestinationFunc = ::std::option::Option<
+    unsafe extern "C" fn(
+        entityId: *const ::std::os::raw::c_char,
+        index: i32,
+        destinationIp: *const ::std::os::raw::c_char,
+        destinationPort: i32,
+        allowedPublicKey: *const ::std::os::raw::c_char,
+    ) -> OdenLinkError,
+>;
+pub type OdenIsLinkSwitchingFunc = ::std::option::Option<
+    unsafe extern "C" fn(
+        entityId: *const ::std::os::raw::c_char,
+        index: i32,
+        isSwitching: *mut bool,
+    ) -> OdenLinkError,
+>;
 pub type OdenGetLinkTimeSinceLastReceivedPacketNsFunc = ::std::option::Option<
     unsafe extern "C" fn(
         entityId: *const ::std::os::raw::c_char,
@@ -4584,7 +4600,9 @@ pub struct OdenPluginEntityUpdateParams_s {
     pub getStreamerLinkFeedbackStats: OdenGetStreamerLinkFeedbackStatsFunc,
     pub getStreamPacketLoss: OdenGetStreamPacketLossFunc,
     pub setLinkAllowOutgoingFeedback: OdenSetLinkAllowOutgoingFeedbackFunc,
-    pub reserved: [*mut ::std::os::raw::c_void; 178usize],
+    pub switchLinkDestination: OdenSwitchLinkDestinationFunc,
+    pub isLinkSwitching: OdenIsLinkSwitchingFunc,
+    pub reserved: [*mut ::std::os::raw::c_void; 176usize],
     pub clearLinkEncryptionAllowedPublicKeys: OdenClearLinkEncryptionAllowedPublicKeysFunc,
     pub setLinkToRelayLink: OdenSetLinkToRelayLinkFunc,
     pub isLinkRelayLink: OdenIsLinkRelayLinkFunc,
@@ -4875,7 +4893,9 @@ pub struct OdenPluginEntityDrawParams_s {
     pub getStreamerLinkFeedbackStats: OdenGetStreamerLinkFeedbackStatsFunc,
     pub getStreamPacketLoss: OdenGetStreamPacketLossFunc,
     pub setLinkAllowOutgoingFeedback: OdenSetLinkAllowOutgoingFeedbackFunc,
-    pub reserved: [*mut ::std::os::raw::c_void; 173usize],
+    pub switchLinkDestination: OdenSwitchLinkDestinationFunc,
+    pub isLinkSwitching: OdenIsLinkSwitchingFunc,
+    pub reserved: [*mut ::std::os::raw::c_void; 171usize],
     pub worldMatrix: OdenMatrix4,
     pub projMatrix: OdenMatrix4,
     pub viewportX: i32,
@@ -5180,7 +5200,9 @@ pub struct OdenPluginEntityGuiParams_s {
     pub getStreamerLinkFeedbackStats: OdenGetStreamerLinkFeedbackStatsFunc,
     pub getStreamPacketLoss: OdenGetStreamPacketLossFunc,
     pub setLinkAllowOutgoingFeedback: OdenSetLinkAllowOutgoingFeedbackFunc,
-    pub reserved: [*mut ::std::os::raw::c_void; 198usize],
+    pub switchLinkDestination: OdenSwitchLinkDestinationFunc,
+    pub isLinkSwitching: OdenIsLinkSwitchingFunc,
+    pub reserved: [*mut ::std::os::raw::c_void; 196usize],
 }
 #[repr(C)]
 #[derive(Copy, Clone)]
